@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anti Bias ‚Äî Both Sides, Real Sources, Core Truth</title>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    :root {
+      --bg: #0c0c0e;
+      --surface: #16161a;
+      --surface2: #1e1e24;
+      --border: #2a2a35;
+      --red: #e05252;
+      --red-dim: rgba(224,82,82,0.12);
+      --blue: #4a90d9;
+      --blue-dim: rgba(74,144,217,0.12);
+      --green: #3ecf8e;
+      --green-dim: rgba(62,207,142,0.10);
+      --text: #e8e8ee;
+      --muted: #6b6b7a;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ‚îÄ‚îÄ‚îÄ Hero ‚îÄ‚îÄ‚îÄ */
+    .hero {
+      text-align: center;
+      padding: 72px 24px 48px;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .logo-badge {
+      display: flex;
+      gap: 3px;
+    }
+
+    .logo-badge span {
+      display: block;
+      width: 8px;
+      height: 28px;
+      border-radius: 4px;
+    }
+
+    .logo-badge .l { background: var(--blue); }
+    .logo-badge .r { background: var(--red); }
+
+    .logo h1 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .tagline {
+      color: var(--muted);
+      font-size: 1rem;
+      margin-bottom: 36px;
+      letter-spacing: 0.01em;
+    }
+
+    .search-wrap {
+      display: flex;
+      max-width: 640px;
+      margin: 0 auto;
+      gap: 10px;
+    }
+
+    .search-wrap input {
+      flex: 1;
+      padding: 15px 20px;
+      font-size: 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-wrap input:focus {
+      border-color: #444;
+      box-shadow: 0 0 0 3px rgba(255,255,255,0.04);
+    }
+
+    .search-wrap input::placeholder { color: var(--muted); }
+
+    .search-wrap button {
+      padding: 15px 28px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      background: var(--text);
+      color: #0c0c0e;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .search-wrap button:hover { opacity: 0.88; }
+    .search-wrap button:active { transform: scale(0.98); }
+    .search-wrap button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .example-topics {
+      margin-top: 16px;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .example-topics span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .chip {
+      font-size: 0.8rem;
+      padding: 4px 12px;
+      border-radius: 100px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: var(--surface);
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .chip:hover { border-color: #555; color: var(--text); }
+
+    /* ‚îÄ‚îÄ‚îÄ Loading ‚îÄ‚îÄ‚îÄ */
+    #loading {
+      max-width: 400px;
+      margin: 60px auto;
+      text-align: center;
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 2.5px solid var(--border);
+      border-top-color: var(--text);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      margin: 0 auto 28px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      transition: color 0.4s;
+    }
+
+    .step-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border);
+      flex-shrink: 0;
+      transition: background 0.4s;
+    }
+
+    .step.active { color: var(--text); }
+    .step.active .step-dot { background: white; box-shadow: 0 0 8px rgba(255,255,255,0.5); }
+    .step.done { color: var(--green); }
+    .step.done .step-dot { background: var(--green); }
+
+    /* ‚îÄ‚îÄ‚îÄ Results ‚îÄ‚îÄ‚îÄ */
+    #results {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+
+    .topic-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .topic-eyebrow {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .topic-title {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    /* Section divider */
+    .round-label {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .round-label-text {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .round-label-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* Grid */
+    .debate-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    @media (max-width: 720px) {
+      .debate-grid { grid-template-columns: 1fr; }
+      .full-width { grid-column: 1 !important; }
+    }
+
+    .full-width { grid-column: 1 / -1; }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+
+    .card.conservative::before { background: var(--red); }
+    .card.liberal::before { background: var(--blue); }
+    .card.fact::before { background: var(--green); }
+
+    .card-bg-glow {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 80px;
+      pointer-events: none;
+    }
+
+    .card.conservative .card-bg-glow { background: radial-gradient(ellipse at 50% 0%, var(--red-dim), transparent 70%); }
+    .card.liberal .card-bg-glow { background: radial-gradient(ellipse at 50% 0%, var(--blue-dim), transparent 70%); }
+    .card.fact .card-bg-glow { background: radial-gradient(ellipse at 50% 0%, var(--green-dim), transparent 70%); }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+
+    .card-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .card.conservative .card-icon { background: var(--red-dim); }
+    .card.liberal .card-icon { background: var(--blue-dim); }
+    .card.fact .card-icon { background: var(--green-dim); }
+
+    .card-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .card.conservative .card-title { color: var(--red); }
+    .card.liberal .card-title { color: var(--blue); }
+    .card.fact .card-title { color: var(--green); }
+
+    /* Markdown content */
+    .md-content {
+      font-size: 0.92rem;
+      line-height: 1.75;
+      color: #b8b8c8;
+      position: relative;
+    }
+
+    .md-content p { margin-bottom: 12px; }
+    .md-content p:last-child { margin-bottom: 0; }
+    .md-content strong { color: var(--text); font-weight: 600; }
+    .md-content em { color: #ccc; }
+
+    .md-content ul {
+      padding-left: 0;
+      list-style: none;
+      margin-bottom: 12px;
+    }
+
+    .md-content li {
+      padding-left: 18px;
+      position: relative;
+      margin-bottom: 8px;
+    }
+
+    .md-content li::before {
+      content: '‚Ä¢';
+      position: absolute;
+      left: 0;
+      color: var(--muted);
+    }
+
+    .card.conservative .md-content li::before { color: var(--red); opacity: 0.7; }
+    .card.liberal .md-content li::before { color: var(--blue); opacity: 0.7; }
+    .card.fact .md-content li::before { color: var(--green); opacity: 0.7; }
+
+    .md-content a {
+      color: #7eb3f5;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(126,179,245,0.3);
+      transition: border-color 0.2s;
+    }
+
+    .md-content a:hover { border-color: #7eb3f5; }
+
+    .md-content h2, .md-content h3 {
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin: 18px 0 8px;
+      letter-spacing: -0.01em;
+    }
+
+    .md-content h2:first-child,
+    .md-content h3:first-child { margin-top: 0; }
+
+    .md-content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 16px 0;
+    }
+
+    /* Error */
+    .error-box {
+      max-width: 500px;
+      margin: 60px auto;
+      background: rgba(224,82,82,0.08);
+      border: 1px solid rgba(224,82,82,0.25);
+      border-radius: var(--radius);
+      padding: 24px;
+      text-align: center;
+    }
+
+    .error-box h3 { color: var(--red); margin-bottom: 8px; }
+    .error-box p { color: var(--muted); font-size: 0.9rem; }
+
+    .hidden { display: none !important; }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 32px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ‚îÄ‚îÄ‚îÄ Hero ‚îÄ‚îÄ‚îÄ -->
+<div class="hero">
+  <div class="logo">
+    <div class="logo-badge">
+      <span class="l"></span>
+      <span class="r"></span>
+    </div>
+    <h1>Anti Bias</h1>
+  </div>
+  <p class="tagline">Both sides. Real sources. Core truth.</p>
+
+  <form class="search-wrap" id="form">
+    <input
+      type="text"
+      id="topic-input"
+      placeholder='Enter a topic ‚Äî "Abortion", "US War on Iran", "Immigration"'
+      autocomplete="off"
+    />
+    <button type="submit" id="submit-btn">Analyze ‚Üí</button>
+  </form>
+
+  <div class="example-topics">
+    <span>Try:</span>
+    <span class="chip" onclick="setTopic('Abortion')">Abortion</span>
+    <span class="chip" onclick="setTopic('US War on Iran')">US War on Iran</span>
+    <span class="chip" onclick="setTopic('Gun Control')">Gun Control</span>
+    <span class="chip" onclick="setTopic('Immigration')">Immigration</span>
+    <span class="chip" onclick="setTopic('Universal Healthcare')">Universal Healthcare</span>
+  </div>
+</div>
+
+<!-- ‚îÄ‚îÄ‚îÄ Loading ‚îÄ‚îÄ‚îÄ -->
+<div id="loading" class="hidden">
+  <div class="spinner"></div>
+  <div class="steps">
+    <div class="step" id="s1"><div class="step-dot"></div>Gathering conservative arguments...</div>
+    <div class="step" id="s2"><div class="step-dot"></div>Gathering liberal arguments...</div>
+    <div class="step" id="s3"><div class="step-dot"></div>Running rebuttals...</div>
+    <div class="step" id="s4"><div class="step-dot"></div>Fact checking with Perplexity...</div>
+    <div class="step" id="s5"><div class="step-dot"></div>Building your report...</div>
+  </div>
+</div>
+
+<!-- ‚îÄ‚îÄ‚îÄ Results ‚îÄ‚îÄ‚îÄ -->
+<div id="results" class="hidden">
+  <div class="topic-header">
+    <div class="topic-eyebrow">Analysis complete</div>
+    <div class="topic-title" id="r-topic"></div>
+  </div>
+
+  <!-- Round 1 -->
+  <div class="round-label">
+    <span class="round-label-text">Round 1 ‚Äî Opening Arguments</span>
+    <div class="round-label-line"></div>
+  </div>
+  <div class="debate-grid">
+    <div class="card conservative">
+      <div class="card-bg-glow"></div>
+      <div class="card-head">
+        <div class="card-icon">üî¥</div>
+        <div class="card-title">Conservative</div>
+      </div>
+      <div class="md-content" id="r-conservative"></div>
+    </div>
+    <div class="card liberal">
+      <div class="card-bg-glow"></div>
+      <div class="card-head">
+        <div class="card-icon">üîµ</div>
+        <div class="card-title">Liberal</div>
+      </div>
+      <div class="md-content" id="r-liberal"></div>
+    </div>
+  </div>
+
+  <!-- Round 2 -->
+  <div class="round-label">
+    <span class="round-label-text">Round 2 ‚Äî Rebuttals</span>
+    <div class="round-label-line"></div>
+  </div>
+  <div class="debate-grid">
+    <div class="card conservative">
+      <div class="card-bg-glow"></div>
+      <div class="card-head">
+        <div class="card-icon">üî¥</div>
+        <div class="card-title">Conservative Rebuttal</div>
+      </div>
+      <div class="md-content" id="r-con-rebuttal"></div>
+    </div>
+    <div class="card liberal">
+      <div class="card-bg-glow"></div>
+      <div class="card-head">
+        <div class="card-icon">üîµ</div>
+        <div class="card-title">Liberal Rebuttal</div>
+      </div>
+      <div class="md-content" id="r-lib-rebuttal"></div>
+    </div>
+  </div>
+
+  <!-- Fact Check -->
+  <div class="round-label">
+    <span class="round-label-text">Independent Fact Check</span>
+    <div class="round-label-line"></div>
+  </div>
+  <div class="debate-grid">
+    <div class="card fact full-width">
+      <div class="card-bg-glow"></div>
+      <div class="card-head">
+        <div class="card-icon">‚úÖ</div>
+        <div class="card-title">Fact Check ‚Äî Powered by Perplexity sonar-reasoning-pro</div>
+      </div>
+      <div class="md-content" id="r-fact"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ‚îÄ‚îÄ‚îÄ Error ‚îÄ‚îÄ‚îÄ -->
+<div id="error" class="hidden">
+  <div class="error-box">
+    <h3>Something went wrong</h3>
+    <p id="error-msg">Please try again.</p>
+  </div>
+</div>
+
+<div class="footer">
+  Powered by Perplexity AI ¬∑ Data saved to Google Sheets ¬∑ Built with Make.com
+</div>
+
+<script>
+  const WEBHOOK = 'https://hook.us2.make.com/2e4149hol8e4b2nsbmy4jwodpivdld85';
+
+  const form       = document.getElementById('form');
+  const btn        = document.getElementById('submit-btn');
+  const loadingEl  = document.getElementById('loading');
+  const resultsEl  = document.getElementById('results');
+  const errorEl    = document.getElementById('error');
+  const steps      = ['s1','s2','s3','s4','s5'];
+  let stepTimer;
+
+  function setTopic(t) {
+    document.getElementById('topic-input').value = t;
+    document.getElementById('topic-input').focus();
+  }
+
+  function showLoading() {
+    loadingEl.classList.remove('hidden');
+    resultsEl.classList.add('hidden');
+    errorEl.classList.add('hidden');
+    steps.forEach(id => {
+      const el = document.getElementById(id);
+      el.className = 'step';
+    });
+    let i = 0;
+    document.getElementById(steps[0]).className = 'step active';
+    stepTimer = setInterval(() => {
+      if (i < steps.length - 1) {
+        document.getElementById(steps[i]).className = 'step done';
+        i++;
+        document.getElementById(steps[i]).className = 'step active';
+      }
+    }, 9000);
+  }
+
+  function hideLoading() {
+    clearInterval(stepTimer);
+    loadingEl.classList.add('hidden');
+  }
+
+  function md(text) {
+    if (!text) return '';
+    return marked.parse(text);
+  }
+
+  function render(data, topic) {
+    document.getElementById('r-topic').textContent = topic;
+    document.getElementById('r-conservative').innerHTML   = md(data.conservative);
+    document.getElementById('r-liberal').innerHTML        = md(data.liberal);
+    document.getElementById('r-con-rebuttal').innerHTML   = md(data.conservative_rebuttal);
+    document.getElementById('r-lib-rebuttal').innerHTML   = md(data.liberal_rebuttal);
+    document.getElementById('r-fact').innerHTML           = md(data.fact_check);
+    resultsEl.classList.remove('hidden');
+    resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const topic = document.getElementById('topic-input').value.trim();
+    if (!topic) return;
+
+    btn.disabled = true;
+    btn.textContent = 'Analyzing...';
+    showLoading();
+
+    try {
+      const res = await fetch(WEBHOOK, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 'topic-to-debate': topic })
+      });
+
+      if (!res.ok) throw new Error(`Server returned ${res.status}`);
+
+      const data = await res.json();
+      hideLoading();
+      render(data, topic);
+    } catch (err) {
+      hideLoading();
+      document.getElementById('error-msg').textContent = err.message || 'Unknown error. Please try again.';
+      errorEl.classList.remove('hidden');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Analyze ‚Üí';
+    }
+  });
+</script>
+
+</body>
+</html>
