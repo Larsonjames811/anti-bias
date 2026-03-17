@@ -612,7 +612,9 @@
 
       if (!res.ok) throw new Error(`Server returned ${res.status}`);
 
-      const data = await res.json();
+      const text = await res.text();
+      const cleaned = text.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```\s*$/i, '');
+      const data = JSON.parse(cleaned);
       hideLoading();
       render(data, topic);
     } catch (err) {
